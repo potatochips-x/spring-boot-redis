@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.nursing.mapper.ElderMapper">
+
+    <resultMap type="Elder" id="ElderResult">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="gender" column="gender"/>
+        <result property="birthday" column="birthday"/>
+        <result property="idCard" column="id_card"/>
+        <result property="phone" column="phone"/>
+        <result property="address" column="address"/>
+        <result property="bloodType" column="blood_type"/>
+        <result property="healthTag" column="health_tag"/>
+        <result property="emergencyContact" column="emergency_contact"/>
+        <result property="emergencyPhone" column="emergency_phone"/>
+        <result property="bedId" column="bed_id"/>
+        <result property="checkInDate" column="check_in_date"/>
+        <result property="status" column="status"/>
+        <result property="pastHistory" column="past_history"/>
+        <result property="allergyHistory" column="allergy_history"/>
+        <result property="medicationHistory" column="medication_history"/>
+        <result property="bloodPressure" column="blood_pressure"/>
+        <result property="bloodSugar" column="blood_sugar"/>
+        <result property="heartRate" column="heart_rate"/>
+        <result property="temperature" column="temperature"/>
+        <result property="healthTime" column="health_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="remark" column="remark"/>
+        <result property="bedNo" column="bed_no"/>
+        <result property="roomNo" column="room_no"/>
+    </resultMap>
+
+    <sql id="selectElderVo">
+        select e.*, b.bed_no, b.room_no
+        from elder e
+        left join bed b on b.id = e.bed_id
+    </sql>
+
+    <select id="selectElderList" parameterType="Elder" resultMap="ElderResult">
+        <include refid="selectElderVo"/>
+        <where>
+            <if test="name != null and name != ''"> and e.name like concat('%', #{name}, '%')</if>
+            <if test="phone != null and phone != ''"> and e.phone like concat('%', #{phone}, '%')</if>
+            <if test="status != null"> and e.status = #{status}</if>
+            <if test="bedId != null"> and e.bed_id = #{bedId}</if>
+            <if test="healthTag != null and healthTag != ''"> and e.health_tag like concat('%', #{healthTag}, '%')</if>
+        </where>
+        order by e.id asc
+    </select>
+
+    <select id="selectElderById" parameterType="Long" resultMap="ElderResult">
+        <include refid="selectElderVo"/>
+        where e.id = #{id}
+    </select>
+
+    <insert id="insertElder" parameterType="Elder" useGeneratedKeys="true" keyProperty="id">
+        insert into elder (name, gender, birthday, id_card, phone, address, blood_type, health_tag,
+            emergency_contact, emergency_phone, bed_id, check_in_date, status,
+            past_history, allergy_history, medication_history, blood_pressure, blood_sugar,
+            heart_rate, temperature, health_time, create_by, create_time, remark)
+        values (#{name}, #{gender}, #{birthday}, #{idCard}, #{phone}, #{address}, #{bloodType}, #{healthTag},
+            #{emergencyContact}, #{emergencyPhone}, #{bedId}, #{checkInDate}, #{status},
+            #{pastHistory}, #{allergyHistory}, #{medicationHistory}, #{bloodPressure}, #{bloodSugar},
+            #{heartRate}, #{temperature}, #{healthTime}, #{createBy}, #{createTime}, #{remark})
+    </insert>
+
+    <update id="updateElder" parameterType="Elder">
+        update elder
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="birthday != null">birthday = #{birthday},</if>
+            <if test="idCard != null">id_card = #{idCard},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="bloodType != null">blood_type = #{bloodType},</if>
+            <if test="healthTag != null">health_tag = #{healthTag},</if>
+            <if test="emergencyContact != null">emergency_contact = #{emergencyContact},</if>
+            <if test="emergencyPhone != null">emergency_phone = #{emergencyPhone},</if>
+            bed_id = #{bedId},
+            <if test="checkInDate != null">check_in_date = #{checkInDate},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updateElderHealth" parameterType="Elder">
+        update elder
+        <set>
+            <if test="pastHistory != null">past_history = #{pastHistory},</if>
+            <if test="allergyHistory != null">allergy_history = #{allergyHistory},</if>
+            <if test="medicationHistory != null">medication_history = #{medicationHistory},</if>
+            <if test="bloodPressure != null">blood_pressure = #{bloodPressure},</if>
+            <if test="bloodSugar != null">blood_sugar = #{bloodSugar},</if>
+            <if test="heartRate != null">heart_rate = #{heartRate},</if>
+            <if test="temperature != null">temperature = #{temperature},</if>
+            <if test="healthTime != null">health_time = #{healthTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteElderByIds" parameterType="Long">
+        delete from elder where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

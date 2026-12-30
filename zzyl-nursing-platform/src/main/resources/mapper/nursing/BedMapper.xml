@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.nursing.mapper.BedMapper">
+
+    <resultMap type="Bed" id="BedResult">
+        <result property="id" column="id"/>
+        <result property="roomNo" column="room_no"/>
+        <result property="floor" column="floor"/>
+        <result property="roomType" column="room_type"/>
+        <result property="price" column="price"/>
+        <result property="bedNo" column="bed_no"/>
+        <result property="status" column="status"/>
+        <result property="elderId" column="elder_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="elderName" column="elder_name"/>
+        <result property="elderPhone" column="elder_phone"/>
+    </resultMap>
+
+    <sql id="selectBedVo">
+        select b.*, e.name as elder_name, e.phone as elder_phone
+        from bed b
+        left join elder e on e.id = b.elder_id
+    </sql>
+
+    <select id="selectBedList" parameterType="Bed" resultMap="BedResult">
+        <include refid="selectBedVo"/>
+        <where>
+            <if test="roomNo != null and roomNo != ''"> and b.room_no like concat('%', #{roomNo}, '%')</if>
+            <if test="status != null"> and b.status = #{status}</if>
+            <if test="roomType != null and roomType != ''"> and b.room_type = #{roomType}</if>
+        </where>
+        order by b.room_no asc, b.bed_no asc
+    </select>
+
+    <select id="selectFreeBeds" resultMap="BedResult">
+        <include refid="selectBedVo"/>
+        where b.status = 0
+        order by b.room_no asc, b.bed_no asc
+    </select>
+
+    <select id="selectBedById" parameterType="Long" resultMap="BedResult">
+        <include refid="selectBedVo"/>
+        where b.id = #{id}
+    </select>
+
+    <insert id="insertBed" parameterType="Bed" useGeneratedKeys="true" keyProperty="id">
+        insert into bed (room_no, floor, room_type, price, bed_no, status, elder_id, create_time)
+        values (#{roomNo}, #{floor}, #{roomType}, #{price}, #{bedNo}, #{status}, #{elderId}, #{createTime})
+    </insert>
+
+    <update id="updateBed" parameterType="Bed">
+        update bed
+        <set>
+            <if test="roomNo != null">room_no = #{roomNo},</if>
+            <if test="floor != null">floor = #{floor},</if>
+            <if test="roomType != null">room_type = #{roomType},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="bedNo != null">bed_no = #{bedNo},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="occupyBed">
+        update bed set status = 1, elder_id = #{elderId}, update_time = now()
+        where id = #{bedId} and status = 0
+    </update>
+
+    <update id="freeBed" parameterType="Long">
+        update bed set status = 0, elder_id = null, update_time = now()
+        where id = #{bedId}
+    </update>
+
+    <update id="markPending" parameterType="Long">
+        update bed set status = 2, update_time = now()
+        where id = #{bedId} and status = 1
+    </update>
+
+    <delete id="deleteBedByIds" parameterType="Long">
+        delete from bed where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

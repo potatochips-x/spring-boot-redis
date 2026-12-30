@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzyl.nursing.mapper.ElderFamilyMapper">
+
+    <resultMap type="ElderFamily" id="FamilyResult">
+        <result property="id" column="id"/>
+        <result property="elderId" column="elder_id"/>
+        <result property="name" column="name"/>
+        <result property="relation" column="relation"/>
+        <result property="phone" column="phone"/>
+        <result property="visitPermission" column="visit_permission"/>
+        <result property="pushEnabled" column="push_enabled"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="elderName" column="elder_name"/>
+    </resultMap>
+
+    <select id="selectFamilyByElderId" parameterType="Long" resultMap="FamilyResult">
+        select f.*, e.name as elder_name
+        from elder_family f
+        left join elder e on e.id = f.elder_id
+        where f.elder_id = #{elderId}
+        order by f.id asc
+    </select>
+
+    <insert id="insertFamily" parameterType="ElderFamily" useGeneratedKeys="true" keyProperty="id">
+        insert into elder_family (elder_id, name, relation, phone, visit_permission, push_enabled, remark, create_time)
+        values (#{elderId}, #{name}, #{relation}, #{phone}, #{visitPermission}, #{pushEnabled}, #{remark}, #{createTime})
+    </insert>
+
+    <update id="updateFamily" parameterType="ElderFamily">
+        update elder_family
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="relation != null">relation = #{relation},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="visitPermission != null">visit_permission = #{visitPermission},</if>
+            <if test="pushEnabled != null">push_enabled = #{pushEnabled},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteFamilyByIds" parameterType="Long">
+        delete from elder_family where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteFamilyByElderIds" parameterType="Long">
+        delete from elder_family where elder_id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
